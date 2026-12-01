@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이터과학 코드 마스터 - 개념 노트 & 빈칸 암기 시험</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & JetBrains Mono -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        editor: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                            accent: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        /* 빈칸 인풋 스타일 */
+        .blank-input {
+            font-family: 'JetBrains Mono', monospace;
+            border-bottom: 2px solid #38bdf8;
+            background-color: rgba(56, 189, 248, 0.12);
+            color: #bae6fd;
+            padding: 1px 6px;
+            margin: 1px 2px;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+        .blank-input:focus {
+            background-color: rgba(56, 189, 248, 0.25);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+        }
+        .blank-correct {
+            border-bottom: 2px solid #22c55e !important;
+            background-color: rgba(34, 197, 94, 0.2) !important;
+            color: #86efac !important;
+        }
+        .blank-wrong {
+            border-bottom: 2px solid #ef4444 !important;
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            color: #fca5a5 !important;
+        }
+        /* 구문 강조 클래스 */
+        .tok-kw { color: #c084fc; font-weight: 600; } /* 키워드 */
+        .tok-fn { color: #38bdf8; } /* 함수/클래스 */
+        .tok-str { color: #86efac; } /* 문자열 */
+        .tok-num { color: #fb923c; } /* 숫자 */
+        .tok-cmt { color: #64748b; font-style: italic; } /* 주석 */
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- 상단 내비게이션 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+                <!-- 로고 및 타이틀 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                            <i data-lucide="code-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                                데이터과학 코드 마스터
+                            </h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">시험 범위 7대 핵심 알고리즘 & 실전 암기</p>
+                        </div>
+                    </div>
+                    <!-- 다크모드 토글 (모바일용 우측 배치) -->
+                    <button id="themeToggleMobile" onclick="toggleTheme()" class="sm:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="테마 전환">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+
+                <!-- 메인 섹션 전환 탭 (3개 섹션 완전 분리) -->
+                <div class="flex items-center gap-2">
+                    <nav class="grid grid-cols-3 sm:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full sm:w-auto border border-slate-200/70 dark:border-slate-700/70">
+                        <button id="tab-notes" onclick="switchSection('notes')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+                            <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+                            <span>코드 설명 노트</span>
+                        </button>
+                        <button id="tab-quiz" onclick="switchSection('quiz')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            <i data-lucide="pen-tool" class="w-4 h-4 shrink-0"></i>
+                            <span>코드 빈칸 시험</span>
+                        </button>
+                        <button id="tab-meaning" onclick="switchSection('meaning')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            <i data-lucide="brain-circuit" class="w-4 h-4 shrink-0"></i>
+                            <span>코드 의미 퀴즈</span>
+                        </button>
+                    </nav>
+
+                    <!-- 다크모드 토글 (데스크톱) -->
+                    <button onclick="toggleTheme()" class="hidden sm:flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="다크/라이트 모드 전환">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 1: 코드 설명 및 개념 노트 (학습 전용 화면) -->
+        <!-- ===================================================================== -->
+        <section id="section-notes" class="space-y-6">
+            <!-- 상단 안내 배너 & 검색/필터 바 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 mb-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 학습 전용 섹션
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">시험 범위 핵심 코드 & 공식 완벽 정리</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">필기 노트의 오탈자를 교정한 표준 파이썬 문법과 줄별 상세 해설입니다.</p>
+                    </div>
+                    <!-- 검색창 -->
+                    <div class="relative w-full md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="noteSearchInput" oninput="renderNotes()" placeholder="함수명, 개념 검색 (예: MinMax, fit)..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white">
+                    </div>
+                </div>
+
+                <!-- 7개 주제 필터 칩 -->
+                <div id="topicFilterChips" class="flex flex-wrap gap-2 pt-1">
+                    <!-- JS로 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 노트 카드 리스트 컨테이너 -->
+            <div id="notesContainer" class="space-y-6">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 2: 실전 빈칸 암기 시험 (문제 풀이 전용 화면) -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <!-- 시험 설정 컨트롤 패널 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 mb-1">
+                            <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> 직접 타이핑 실전 테스트
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">파이썬 코드 빈칸 암기 시험</h2>
+                    </div>
+                    <!-- 점수 및 진행률 요약 배지 -->
+                    <div id="quizScoreBoard" class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">현재 점수</div>
+                        <div id="scoreText" class="text-base font-bold text-indigo-600 dark:text-indigo-400 code-font">미채점</div>
+                    </div>
+                </div>
+
+                <!-- 옵션 그리드: 단원 선택 / 난이도 선택 / 힌트 토글 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- 1. 출제 범위(단원) 선택 -->
+                    <div class="md:col-span-5 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">1. 출제 범위 (단원 선택)</label>
+                        <select id="quizTopicSelect" onchange="generateQuiz()" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                            <option value="all">전체 범위 (1~7단원 모든 문제)</option>
+                            <option value="1">1단원. 정규화 & 전처리 (MinMaxScaler)</option>
+                            <option value="2">2단원. 통계적 회귀 (polyfit / polyval)</option>
+                            <option value="3">3단원. 기계학습 선형회귀 (LinearRegression)</option>
+                            <option value="4">4단원. 다중선형 회귀 & 평가 (MSE, R2)</option>
+                            <option value="5">5단원. 로지스틱 회귀 & 분류 평가</option>
+                            <option value="6">6단원. K-Means 군집화 & 실루엣 평가</option>
+                            <option value="7">7단원. 아프리오리 연관규칙 분석</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. 난이도 선택 (3단계 - 고밀도 빈칸) -->
+                    <div class="md:col-span-5 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">2. 난이도 조절 (고밀도 빈칸 출제)</label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button type="button" onclick="setDifficulty('easy')" id="diff-easy" class="diff-btn py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">
+                                쉬움 (핵심 6~8개)
+                            </button>
+                            <button type="button" onclick="setDifficulty('medium')" id="diff-medium" class="diff-btn py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+                                보통 (인자 12~16개)
+                            </button>
+                            <button type="button" onclick="setDifficulty('hard')" id="diff-hard" class="diff-btn py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+                                어려움 (전체 20~27개)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. 힌트 표시 옵션 -->
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">3. 초성/글자수 힌트</label>
+                        <button type="button" id="hintToggleBtn" onclick="toggleHint()" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                            <span id="hintToggleText">힌트 켜기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 채점 팁 안내 -->
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2.5 rounded-xl">
+                    <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                    <span><strong>스마트 채점 적용:</strong> 띄어쓰기 차이(예: <code class="code-font text-indigo-500">axis=1</code> vs <code class="code-font text-indigo-500">axis = 1</code>)와 따옴표 종류(<code class="code-font">' '</code> vs <code class="code-font">" "</code>)는 모두 정답으로 자동 인정됩니다.</span>
+                </div>
+            </div>
+
+            <!-- 결과 요약 알림창 (채점 후 표시) -->
+            <div id="quizResultBanner" class="hidden rounded-2xl p-5 border shadow-sm transition-all">
+                <!-- JS로 동적 삽입 -->
+            </div>
+
+            <!-- 문제 카드 리스트 컨테이너 -->
+            <div id="quizQuestionsContainer" class="space-y-6">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+
+            <!-- 하단 채점 및 재도전 액션 바 -->
+            <div class="sticky bottom-4 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium pl-1">
+                    총 <span id="totalBlanksCount" class="font-bold text-indigo-600 dark:text-indigo-400">0</span>개의 빈칸이 출제되었습니다.
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" id="retryWrongBtn" onclick="retryWrongOnly()" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>오답 문제만 다시 풀기</span>
+                    </button>
+                    <button type="button" onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all">
+                        초기화
+                    </button>
+                    <button type="button" onclick="gradeQuiz()" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/25 transition-all flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>제출 및 채점하기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 3: 코드 의미·역할 퀴즈 (객관식 / 단답형 전환 지원) -->
+        <!-- ===================================================================== -->
+        <section id="section-meaning" class="hidden space-y-6">
+            <!-- 퀴즈 설정 컨트롤 패널 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800 mb-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 코드 해석 & 개념 완성
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">코드 의미 · 파라미터 · 공식 퀴즈</h2>
+                    </div>
+                    <!-- 점수 요약 배지 -->
+                    <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">퀴즈 점수</div>
+                        <div id="meaningScoreText" class="text-base font-bold text-purple-600 dark:text-purple-400 code-font">미채점</div>
+                    </div>
+                </div>
+
+                <!-- 옵션 그리드: 단원 선택 / 퀴즈 유형(객관식 vs 단답형) / 출제 순서 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-5 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">1. 출제 범위 (단원 선택)</label>
+                        <select id="meaningTopicSelect" onchange="generateMeaningQuiz()" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+                            <option value="all">전체 범위 (총 28문제 전체 출제)</option>
+                            <option value="1">1단원. 정규화 & 전처리 (4문제)</option>
+                            <option value="2">2단원. 통계적 회귀 (3문제)</option>
+                            <option value="3">3단원. 기계학습 선형회귀 (4문제)</option>
+                            <option value="4">4단원. 다중선형 회귀 & 평가 (4문제)</option>
+                            <option value="5">5단원. 로지스틱 회귀 & 분류 평가 (5문제)</option>
+                            <option value="6">6단원. K-Means 군집화 & 실루엣 평가 (4문제)</option>
+                            <option value="7">7단원. 아프리오리 연관규칙 분석 (4문제)</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-4 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">2. 문제 풀이 형식</label>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button type="button" onclick="setMeaningMode('choice')" id="mode-choice" class="py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-sm">
+                                4지선다 객관식
+                            </button>
+                            <button type="button" onclick="setMeaningMode('short')" id="mode-short" class="py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+                                핵심 키워드 입력
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-3 space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">3. 문제 순서 섞기</label>
+                        <button type="button" onclick="shuffleMeaningQuiz()" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <i data-lucide="shuffle" class="w-4 h-4 text-purple-500"></i>
+                            <span>랜덤 셔플 출제</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 결과 요약 배너 -->
+            <div id="meaningResultBanner" class="hidden rounded-2xl p-5 border shadow-sm transition-all"></div>
+
+            <!-- 의미 퀴즈 문제 리스트 컨테이너 -->
+            <div id="meaningQuestionsContainer" class="space-y-5"></div>
+
+            <!-- 하단 채점 액션 바 -->
+            <div class="sticky bottom-4 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium pl-1">
+                    총 <span id="totalMeaningCount" class="font-bold text-purple-600 dark:text-purple-400">0</span>문제가 출제되었습니다.
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" id="retryWrongMeaningBtn" onclick="retryWrongMeaningOnly()" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>틀린 문제만 다시 풀기</span>
+                    </button>
+                    <button type="button" onclick="generateMeaningQuiz()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all">
+                        초기화
+                    </button>
+                    <button type="button" onclick="gradeMeaningQuiz()" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-500/25 transition-all flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>정답 확인 및 채점</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 토스트 메시지 박스 (alert 대신 사용) -->
+    <div id="toastBox" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">복사되었습니다.</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 시험 범위 7단원 전체 데이터베이스 (고밀도 빈칸 배치 버전)
+        // =========================================================================
+        const studyData = [
+            {
+                id: "q1",
+                topicId: 1,
+                topicName: "1단원. 정규화 & 전처리",
+                title: "상관관계 히트맵 시각화 및 MinMaxScaler 정규화",
+                summary: "불필요한 열 제거 후 상관계수 히트맵을 확인하고, 최소-최대 스케일러로 0~1 사이 값으로 정규화한 뒤 다시 데이터프레임으로 변환하는 핵심 전처리 코드입니다.",
+                formula: "Min-Max 정규화 공식: X_scaled = (X - X_min) / (X_max - X_min)",
+                keyPoints: [
+                    "df.drop(['항목1', '항목2'], axis=1) : 불필요한 열(컬럼)을 제거하여 독립변수 X 구성 (axis=1은 열 방향)",
+                    "sns.heatmap(X.corr(), annot=True, fmt='.1f') : 변수 간 상관계수 행렬을 소수점 첫째 자리까지 표시해 비슷한 속성 탐색",
+                    "scaler.fit(X) → scaler.transform(X) : X의 최댓값·최솟값을 먼저 계산(fit)한 뒤 0~1 범위로 변환(transform)",
+                    "pd.DataFrame(X_scaled, index=X.index, columns=X.columns) : 넘파이 배열 결과를 원래 인덱스와 컬럼명을 가진 데이터프레임으로 복원"
+                ],
+                executionOutput: `[Visualization] 15x15 크기의 상관관계 히트맵 출력 (각 칸에 상관계수 소수점 1자리 표시)
+
+[Console Output]
+>>> print(X.head(3))
+     특성1       특성2       특성3
+0  0.000000  0.428571  1.000000
+1  0.500000  0.000000  0.250000
+2  1.000000  1.000000  0.000000   # 모든 값이 0.0 ~ 1.0 사이로 정규화 완료`,
+                template: `X = df.{{1:drop:열 제거 메서드}}(['항목1', '항목2'], {{2:axis=1:열 방향 지정}})
+y = df['항목']
+
+plt.figure({{3:figsize=(15, 15):그래프 가로세로 크기}})
+sns.{{4:heatmap:히트맵 시각화 함수}}(X.{{5:corr():상관계수 계산 메서드}}, {{6:annot=True:칸 내부 수치 표시}}, {{7:fmt='.1f':소수점 첫째자리 서식}})
+
+from sklearn.{{8:preprocessing:전처리 모듈명}} import {{9:MinMaxScaler:최소-최대 정규화 클래스}}
+scaler = {{10:MinMaxScaler():스케일러 객체 생성}}
+scaler.{{11:fit(X):최댓값과 최솟값 계산}}
+X_scaled = scaler.{{12:transform(X):저장된 값으로 정규화 변환}}
+X = pd.{{13:DataFrame:판다스 표 객체}}(X_scaled, {{14:index=X.index:기존 행 인덱스 유지}}, {{15:columns=X.columns:기존 열 이름 유지}})`,
+                levels: {
+                    easy: [1, 4, 9, 11, 12, 13],
+                    medium: [1, 2, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+                }
+            },
+            {
+                id: "q2",
+                topicId: 2,
+                topicName: "2단원. 통계적 회귀",
+                title: "NumPy 다항식 회귀선(polyfit) 및 예측(polyval)",
+                summary: "산점도로 분포를 확인한 뒤, 넘파이의 최소제곱법 함수로 1차 회귀식의 가중치와 편향을 구하고 회귀식을 통해 새로운 값(6.5)을 예측합니다.",
+                formula: "1차 회귀식: y = Wx + b (np.polyfit(X, y, 1) → [W(기울기/가중치), b(절편/편향)])",
+                keyPoints: [
+                    "plt.scatter(df['a'], df['b']) : 두 변수 간의 분포와 선형 관계를 산점도로 시각화",
+                    "p = np.polyfit(X, y, 1) : 최소제곱법으로 1차 다항식(직선)의 기울기(가중치)와 절편(편향) 계산",
+                    "y_pred = np.polyval(p, 6.5) : 구해진 회귀계수 p를 식에 대입하여 x=6.5일 때의 y 예측값 산출"
+                ],
+                executionOutput: `[Visualization] 변수 'a'와 'b'의 2차원 산점도 그래프 출력
+
+[Console Output]
+>>> print(p)
+array([2.45, 1.30])          # 가중치(기울기)=2.45, 편향(절편)=1.30
+
+>>> print(y_pred)
+17.225                       # 2.45 * 6.5 + 1.30 = 17.225 예측 완료`,
+                template: `plt.{{1:scatter:산점도 함수}}(df['a'], df['b'])
+
+X = {{2:df['a']:독립변수 a열 선택}}
+y = {{3:df['b']:종속변수 b열 선택}}
+
+p = np.{{4:polyfit:최소제곱법 다항식 피팅}}(X, y, {{5:1:1차 직선 차수}})
+y_pred = np.{{6:polyval:회귀식 대입 예측 함수}}({{7:p:학습된 회귀계수 배열}}, {{8:6.5:예측할 입력값}})`,
+                levels: {
+                    easy: [1, 4, 6],
+                    medium: [1, 2, 3, 4, 5, 6],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8]
+                }
+            },
+            {
+                id: "q3",
+                topicId: 3,
+                topicName: "3단원. 기계학습 선형회귀",
+                title: "Scikit-Learn 단순 선형회귀(LinearRegression)",
+                summary: "입력 데이터를 2차원 형태로 준비하고, 선형 회귀 모델로 학습하여 가중치, 편향, 예측값을 구하는 과정입니다.",
+                formula: "모델 파라미터: 가중치(W) = model.coef_ / 편향(b) = model.intercept_",
+                keyPoints: [
+                    "X = df[['a']] : Scikit-Learn 모델 입력은 반드시 2차원 배열(DataFrame) 형태여야 하므로 대괄호 두 개 사용",
+                    "model.fit(X, y) : 훈련 데이터를 통해 오차를 최소화하는 가중치와 편향 계산",
+                    "model.coef_ / model.intercept_ : 학습된 가중치(기울기)와 편향(절편) 속성 확인 (끝에 밑줄 _ 주의)",
+                    "model.predict([[45], [50]]) : 예측 입력 역시 2차원 리스트 형태로 전달"
+                ],
+                executionOutput: `[Console Output]
+>>> print(model.coef_)
+array([[3.12]])              # 학습된 가중치(기울기 W)
+
+>>> print(model.intercept_)
+array([10.5])                # 학습된 편향(y절편 b)
+
+>>> print(model.predict([[45], [50]]))
+array([[150.9],
+       [166.5]])             # x=45일 때 150.9, x=50일 때 166.5 예측`,
+                template: `X = {{1:df[['a']]:2차원 형태 독립변수}}
+y = {{2:df[['b']]:2차원 형태 종속변수}}
+
+from sklearn.{{3:linear_model:선형 모델 모듈}} import {{4:LinearRegression:선형회귀 클래스}}
+model = {{5:LinearRegression():모델 인스턴스 생성}}
+model.{{6:fit(X, y):데이터 학습 메서드}}
+
+print(model.{{7:coef_:가중치(기울기) 속성}})
+print(model.{{8:intercept_:편향(절편) 속성}})
+model.{{9:predict:예측 실행 메서드}}({{10:[[45], [50]]:2차원 예측 입력 리스트}})`,
+                levels: {
+                    easy: [4, 6, 7, 8, 9],
+                    medium: [1, 3, 4, 5, 6, 7, 8, 9],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                }
+            },
+            {
+                id: "q4",
+                topicId: 4,
+                topicName: "4단원. 다중선형 회귀 & 모델 평가",
+                title: "다중선형 회귀 학습, 데이터 분할 및 MSE / R² 평가",
+                summary: "히스토그램으로 탐색 후 여러 특성으로 다중선형 회귀를 수행하고, 훈련용과 테스트용으로 데이터를 분할하여 평균제곱오차와 결정계수로 성능을 평가합니다.",
+                formula: "평균제곱오차(MSE) = (1/n) * Σ(실제값 - 예측값)²  |  결정계수(R²) = 1 - Σ(실제 - 예측)² / Σ(실제 - 평균)²",
+                keyPoints: [
+                    "fig, ax = plt.subplots(1, 3, figsize=(14, 5)) : 1행 3열 다중 그래프 영역 생성 후 ax=ax[0] 위치에 히스토그램 출력",
+                    "train_test_split(X, y, test_size=0.3, random_state=0) : 전체 데이터의 30%를 테스트용으로 분할 (시드 0 고정)",
+                    "mean_squared_error(y_test, pred) : 실제값과 예측값 차이 제곱의 평균(MSE, 작을수록 우수)",
+                    "r2_score(y_test, pred) : 모델의 설명력을 나타내는 결정계수(R², 1에 가까울수록 우수)"
+                ],
+                executionOutput: `[Visualization] 1행 3열 구조의 서브플롯 중 첫 번째 칸에 특성 'a'의 히스토그램 출력
+
+[Console Output]
+>>> print("MSE:", mean_squared_error(y_test, pred))
+MSE: 12.4832                 # 평균제곱오차 (0에 가까울수록 우수)
+
+>>> print("R2 Score:", r2_score(y_test, pred))
+R2 Score: 0.8745             # 결정계수 (약 87.5%의 설명력, 1에 가까울수록 우수)`,
+                template: `fig, ax = plt.{{1:subplots:다중 그래프 생성 함수}}(1, 3, {{2:figsize=(14, 5):전체 도화지 크기}})
+sns.{{3:histplot:히스토그램 함수}}(df['a'], {{4:ax=ax[0]:첫 번째 그래프 위치 지정}})
+
+X = df[{{5:['a', 'b']:다중 독립변수 리스트}}]
+y = df[['c']]
+
+from sklearn.{{6:model_selection:데이터 분할 모듈}} import {{7:train_test_split:훈련/테스트 분할 함수}}
+{{8:X_train, X_test, y_train, y_test:4개 분할 결과 변수}} = train_test_split(X, y, {{9:test_size=0.3:테스트 비율 30%}}, {{10:random_state=0:난수 시드 고정}})
+
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.{{11:fit(X_train, y_train):훈련 데이터로 학습}}
+pred = model.{{12:predict(X_test):테스트 데이터로 예측}}
+
+from sklearn.{{13:metrics:성능 평가 지표 모듈}} import {{14:mean_squared_error:평균제곱오차 함수}}, {{15:r2_score:결정계수 함수}}
+mean_squared_error({{16:y_test, pred:실제값과 예측값 인자}})
+r2_score({{17:y_test, pred:실제값과 예측값 인자}})`,
+                levels: {
+                    easy: [3, 7, 11, 12, 14, 15],
+                    medium: [1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+                }
+            },
+            {
+                id: "q5",
+                topicId: 5,
+                topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                title: "조건 필터링(isin), 로지스틱 회귀 분류 및 오분류표/정확도",
+                summary: "특정 장르 목록만 추출해 막대그래프와 카운트플롯으로 탐색하고, 로지스틱 회귀 분류 모델을 학습한 뒤 오분류표와 정확도, 종합 분류 리포트로 평가합니다.",
+                formula: "정확도(Accuracy) = (TP + TN) / 전체  |  정밀도(Precision) = TP / (TP + FP)  |  재현율(Recall) = TP / (TP + FN)",
+                keyPoints: [
+                    "df[df.genre.isin(['a', 'b', 'c'])] : genre 열 값이 지정된 리스트 목록에 포함된 행만 필터링",
+                    "top.iloc[:, 1:] : 모든 행(:)과 1번 인덱스(두 번째) 열부터 끝까지의 모든 열을 독립변수 X로 추출",
+                    "LogisticRegression() : 선형 결합 결과를 로지스틱(시그모이드) 함수에 통과시켜 확률 기반 분류 수행",
+                    "confusion_matrix / accuracy_score / classification_report : 오분류표, 정확도, 정밀도·재현율·F1·지지율(support) 종합 출력"
+                ],
+                executionOutput: `[Visualization] 장르별 평균 막대그래프(7x2 서브플롯) 및 빈도수 카운트플롯 출력
+
+[Console Output]
+>>> print(confusion_matrix(y_test, LR.predict(X_test)))
+[[42  3]
+ [ 5 50]]                    # 오분류표 (대각선 42, 50이 정답 예측 건수)
+
+>>> print(accuracy_score(y_test, LR.predict(X_test)))
+0.92                         # 전체 분류 정확도 92.0%
+
+>>> print(classification_report(y_test, LR.predict(X_test)))
+              precision    recall  f1-score   support
+           0       0.89      0.93      0.91        45
+           1       0.94      0.91      0.93        55
+    accuracy                           0.92       100`,
+                template: `fig, ax = plt.subplots(7, 2, figsize=(20, 15))
+for i in range(14):
+    sns.{{1:barplot:막대그래프 함수}}(x=df.genre, y=df.iloc[:, i + 1], {{2:estimator=np.mean:평균값 집계 기준}}, ax=ax[i // 2, i % 2])
+
+sns.{{3:countplot:범주별 빈도 막대그래프}}(x='genre', data=df)
+top = df[df.genre.{{4:isin:목록 포함 여부 필터링}}(['a', 'b', 'c'])]
+
+X = top.{{5:iloc[:, 1:]:모든 행과 1번 열 이후 슬라이싱}}
+y = top['장르']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+
+from sklearn.{{6:linear_model:선형 모델 모듈}} import {{7:LogisticRegression:로지스틱 회귀 클래스}}
+LR = {{8:LogisticRegression():분류 모델 객체 생성}}
+LR.{{9:fit(X_train, y_train):분류 모델 학습}}
+LR.predict({{10:[X_test.iloc[0]]:첫 번째 테스트 행 2차원 전달}})
+
+from sklearn.metrics import {{11:confusion_matrix:오분류표 함수}}, {{12:accuracy_score:정확도 함수}}, {{13:classification_report:종합 분류 평가표 함수}}
+confusion_matrix({{14:y_test, LR.predict(X_test):실제값과 예측값}})
+accuracy_score(y_test, LR.predict(X_test))
+{{15:classification_report:정밀도/재현율/F1/지지 출력 함수}}(y_test, LR.predict(X_test))`,
+                levels: {
+                    easy: [3, 4, 7, 9, 11, 12, 13],
+                    medium: [1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+                }
+            },
+            {
+                id: "q6",
+                topicId: 6,
+                topicName: "6단원. K-Means 군집화 & 실루엣 평가",
+                title: "레이블 인코딩, K-Means 군집화 및 실루엣 계수 시각화",
+                summary: "문자열 범주('성별')를 레이블 인코더로 숫자로 변환한 뒤 K-평균 군집화를 수행하고, 실루엣 계수와 실루엣 시각화로 군집 품질을 평가합니다.",
+                formula: "실루엣 계수 s(i) = (b(i) - a(i)) / max(a(i), b(i))   [a(i): 군집 내 거리, b(i): 가장 가까운 타 군집 거리]",
+                keyPoints: [
+                    "sns.pairplot(data=df) : 모든 수치형 변수 쌍 간의 산점도 행렬 시각화",
+                    "LabelEncoder().fit_transform(df['성별']) : 거리 계산이 가능하도록 문자열 범주('성별')를 정수로 인코딩",
+                    "KMeans(n_clusters=5, n_init=10, random_state=0) : 5개 군집 생성, 초기 중심점을 10번 다르게 시도해 최적 결과 선택",
+                    "silhouette_score / SilhouetteVisualizer : 군집 응집도와 분리도를 1에 가까울수록 우수한 실루엣 계수로 평가"
+                ],
+                executionOutput: `[Visualization] 1) 전체 항목 간 pairplot  2) hue='군집' 산점도  3) 군집별 실루엣 너비 시각화
+
+[Console Output]
+>>> print(kmeans.labels_[:10])
+array([2, 0, 4, 1, 2, 3, 0, 1, 4, 2], dtype=int32)  # 각 데이터가 배정된 군집 번호
+
+>>> print(silhouette_score(df, kmeans.labels_, metric='euclidean'))
+0.5842                                             # 실루엣 계수 (1에 가까울수록 군집화 우수)`,
+                template: `sns.countplot(x='성별', data=df)
+sns.{{1:pairplot:모든 항목 간 산점도 행렬}}(data=df)
+
+from sklearn.preprocessing import {{2:LabelEncoder:문자열 숫자 변환 인코더}}
+encoder = {{3:LabelEncoder():인코더 객체 생성}}
+df['성별'] = encoder.{{4:fit_transform:학습과 변환 동시 수행}}(df['성별'])
+
+from sklearn.{{5:cluster:군집화 모듈}} import {{6:KMeans:K-평균 군집화 클래스}}
+kmeans = KMeans({{7:n_clusters=5:군집 개수 5개}}, {{8:n_init=10:초기 중심점 10회 반복}}, {{9:random_state=0:난수 시드 고정}})
+kmeans.{{10:fit(df):군집화 학습 수행}}
+
+kmeans.{{11:cluster_centers_:각 군집의 중심 좌표}}
+kmeans.{{12:labels_:각 데이터의 군집 할당 결과}}
+
+result = df.{{13:copy():데이터프레임 복사본 생성}}
+result['군집'] = kmeans.labels_
+sns.{{14:scatterplot:군집 결과 산점도}}(x='a', y='b', {{15:hue='군집':색상 구분 기준 열}}, data=result, {{16:palette='Set2':색상 팔레트 지정}})
+
+from sklearn.metrics import {{17:silhouette_score:실루엣 계수 계산 함수}}
+silhouette_score(df, kmeans.labels_, {{18:metric='euclidean':유클리드 거리 기준}})
+
+from yellowbrick.cluster import {{19:SilhouetteVisualizer:실루엣 시각화 클래스}}
+visual = SilhouetteVisualizer(kmeans, colors='yellowbrick')
+visual.{{20:fit(df):시각화 모델 피팅}}`,
+                levels: {
+                    easy: [1, 2, 4, 6, 10, 17, 19],
+                    medium: [1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 19],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+                }
+            },
+            {
+                id: "q7",
+                topicId: 7,
+                topicName: "7단원. 아프리오리 연관규칙 분석",
+                title: "장바구니 거래 행렬 변환 및 Apriori 연관규칙 추출",
+                summary: "문자열 장바구니 데이터를 쉼표 기준으로 분리하고, 트랜잭션 인코더로 불리언 거래 행렬을 만든 뒤 빈발 항목과 신뢰도·향상도 기반 연관규칙을 도출합니다.",
+                formula: "지지도(Support) = P(A∩B)  |  신뢰도(Confidence) = P(B|A)  |  향상도(Lift) = P(B|A) / P(B)",
+                keyPoints: [
+                    "df.rename(columns={'a': 'b'}, inplace=True) : 열 이름을 'a'에서 'b'로 원본 데이터프레임에 즉시 변경",
+                    "df['b'][i] = df['b'][i].replace(' ', '').split(',') : 공백 제거 후 쉼표 기준으로 분리해 품목 리스트 전처리",
+                    "TransactionEncoder().fit(df['b']).transform(df['b']) : 거래 내역을 원-핫 불리언(True/False) 거래 행렬로 변환",
+                    "apriori(top10, min_support=0.1, use_colnames=True) : 최소 지지도 0.1 이상 빈발 항목 추출 (번호 대신 컬럼명 사용)",
+                    "association_rules(ft, metric='confidence', min_threshold=0.6).sort_values(by=['confidence', 'lift'], ascending=False) : 신뢰도 0.6 이상 규칙을 신뢰도·향상도 내림차순 정렬"
+                ],
+                executionOutput: `[Console Output]
+>>> print(top.head(5))
+우유      45
+계란      38
+식빵      32
+사과      28
+라면      25
+dtype: int64                 # 가장 많이 팔린 상위 빈발 품목 건수
+
+>>> print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']].head(2))
+  antecedents consequents  support  confidence      lift
+0        (식빵)        (우유)     0.24        0.75      1.67
+1        (라면)        (계란)     0.18        0.72      1.89`,
+                template: `df.{{1:rename:열 이름 변경 메서드}}({{2:columns={'a': 'b'}:변경할 열 매핑 딕셔너리}}, {{3:inplace=True:원본에 즉시 반영}})
+
+for i in range(df.shape[0]):
+    df['b'][i] = df['b'][i].{{4:replace(' ', ''):공백 제거}}.{{5:split(','):쉼표 기준 리스트 분리}}
+
+from mlxtend.preprocessing import {{6:TransactionEncoder:거래 행렬 변환 인코더}}
+te = {{7:TransactionEncoder():인코더 객체 생성}}
+te_ary = te.{{8:fit(df['b']).transform(df['b']):학습 및 불리언 배열 변환}}
+
+items = pd.DataFrame({{9:te_ary:변환된 거래 배열}}, {{10:columns=te.columns_:고유 품목명 열 이름 지정}})
+top = items.{{11:sum():품목별 총 등장 횟수}}.{{12:sort_values(ascending=False):내림차순 정렬}}.{{13:head(10):상위 10개 추출}}
+top10 = items[{{14:top.index:상위 10개 품목명 인덱스}}]
+
+from mlxtend.{{15:frequent_patterns:빈발 패턴 및 연관규칙 모듈}} import {{16:apriori:빈발 항목집합 추출 함수}}, {{17:association_rules:연관규칙 생성 함수}}
+ft = apriori(top10, {{18:min_support=0.1:최소 지지도 0.1 지정}}, {{19:use_colnames=True:번호 대신 품목 이름 표시}})
+
+rules = association_rules(ft, {{20:metric='confidence':평가 기준 신뢰도}}, {{21:min_threshold=0.6:최소 임계값 0.6}}).{{22:sort_values:규칙 정렬 메서드}}(by={{23:['confidence', 'lift']:신뢰도와 향상도 기준}}, {{24:ascending=False:내림차순 정렬}})`,
+                levels: {
+                    easy: [1, 6, 8, 16, 17, 18, 19, 20],
+                    medium: [1, 3, 4, 5, 6, 8, 10, 11, 12, 16, 17, 18, 19, 20, 21, 24],
+                    hard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+                }
+            }
+        ];
+
+        // =========================================================================
+        // 2. 코드 의미 · 파라미터 · 공식 퀴즈 데이터베이스 (28문항)
+        // =========================================================================
+        const meaningQuizData = [
+            // 1단원 (4문항)
+            {
+                id: "m1", topicId: 1, topicName: "1단원. 정규화 & 전처리",
+                codeSnippet: "X = df.drop(['항목1', '항목2'], axis=1)",
+                question: "위 코드에서 파라미터 axis=1을 지정하는 이유로 올바른 것은?",
+                options: [
+                    "지정한 이름의 '열(Column)' 방향으로 데이터를 제거하기 위해",
+                    "지정한 번호의 '행(Row)' 방향으로 데이터를 제거하기 위해",
+                    "결측치(NaN)가 1개 이상 있는 행만 골라내기 위해",
+                    "원본 데이터프레임 df를 직접 수정하지 않고 복사본을 만들기 위해"
+                ],
+                answerIdx: 0,
+                shortAnswer: "열",
+                shortHint: "1글자 (행 반대 개념)",
+                explanation: "판다스에서 axis=0은 행(Row) 방향, axis=1은 열(Column) 방향을 의미합니다. 불필요한 특성(열)을 제거할 때는 반드시 axis=1을 지정해야 합니다."
+            },
+            {
+                id: "m2", topicId: 1, topicName: "1단원. 정규화 & 전처리",
+                codeSnippet: "sns.heatmap(X.corr(), annot=True, fmt='.1f')",
+                question: "상관계수 히트맵을 그릴 때 annot=True와 fmt='.1f'의 역할은 무엇인가요?",
+                options: [
+                    "각 칸 내부에 상관계수 수치를 표시하고, 소수점 첫째 자리까지 출력한다.",
+                    "상관계수가 0.1 이상인 칸만 색상을 칠하고 나머지는 투명하게 만든다.",
+                    "히트맵의 가로세로 비율을 1:1 정사각형으로 고정한다.",
+                    "x축과 y축의 변수 이름을 1글자 약어로 자동 축약한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "소수점 첫째 자리",
+                shortHint: "annot는 수치 표시, fmt='.1f'는 자릿수 서식",
+                explanation: "annot=True는 히트맵 각 셀 안에 실제 숫자를 표기하는 옵션이며, fmt='.1f'는 부동소수점을 소수점 아래 첫째 자리(예: 0.8)까지만 깔끔하게 표시하는 포맷입니다."
+            },
+            {
+                id: "m3", topicId: 1, topicName: "1단원. 정규화 & 전처리",
+                codeSnippet: "scaler.fit(X)\nX_scaled = scaler.transform(X)",
+                question: "MinMaxScaler에서 fit(X)와 transform(X)가 각각 수행하는 작업은?",
+                options: [
+                    "fit()은 최댓값·최솟값을 계산하고, transform()은 저장된 기준으로 0~1 사이 값으로 변환한다.",
+                    "fit()은 결측치를 평균으로 채우고, transform()은 이상치를 제거한다.",
+                    "fit()은 데이터를 훈련/테스트로 나누고, transform()은 셔플링한다.",
+                    "fit()은 상관계수를 계산하고, transform()은 다중공선성 열을 삭제한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "최댓값 최솟값",
+                shortHint: "MinMaxScaler가 계산하는 두 가지 통계값",
+                explanation: "fit(X) 단계에서는 각 열의 최댓값(max)과 최솟값(min)을 학습해 저장하고, transform(X) 단계에서 (X - min) / (max - min) 공식을 적용해 0과 1 사이로 스케일링합니다."
+            },
+            {
+                id: "m4", topicId: 1, topicName: "1단원. 정규화 & 전처리",
+                codeSnippet: "X = pd.DataFrame(X_scaled, index=X.index, columns=X.columns)",
+                question: "스케일링 완료 후 굳이 pd.DataFrame(...)으로 다시 감싸주는 이유는?",
+                options: [
+                    "scaler.transform()의 반환값이 넘파이 배열(ndarray)이라 인덱스·컬럼명이 사라지기 때문에",
+                    "넘파이 배열 상태에서는 Scikit-Learn 모델의 fit()을 실행할 수 없기 때문에",
+                    "0~1 사이의 실수를 정수(int)로 자동 형변환하기 위해",
+                    "결측치(NaN)를 자동으로 0으로 치환하기 위해"
+                ],
+                answerIdx: 0,
+                shortAnswer: "넘파이 배열",
+                shortHint: "transform 결과의 자료형 (영문 ndarray 또는 한글 5글자)",
+                explanation: "Scikit-Learn의 변환기(Scaler)는 결과를 NumPy 배열로 반환하므로 기존 DataFrame의 행 인덱스와 열 이름(columns)을 복원하기 위해 다시 DataFrame으로 생성합니다."
+            },
+
+            // 2단원 (3문항)
+            {
+                id: "m5", topicId: 2, topicName: "2단원. 통계적 회귀",
+                codeSnippet: "p = np.polyfit(X, y, 1)",
+                question: "np.polyfit(X, y, 1)에서 세 번째 인자 '1'의 의미와 반환값 p에 담기는 값은?",
+                options: [
+                    "1차 다항식(직선)을 최소제곱법으로 적합하며, p에는 [가중치(기울기), 편향(절편)]이 담긴다.",
+                    "1번 반복 학습을 수행하며, p에는 평균제곱오차(MSE) 값이 담긴다.",
+                    "1개의 이상치를 제거하며, p에는 정제된 X 배열이 담긴다.",
+                    "10%의 테스트 데이터를 분리하며, p에는 결정계수(R²)가 담긴다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "가중치 편향",
+                shortHint: "1차 직선 y = Wx + b 의 두 계수",
+                explanation: "np.polyfit(X, y, deg)는 최소제곱법으로 deg차 다항식을 피팅합니다. 차수가 1이면 직선(y = Wx + b)을 구하며, p[0]에는 가중치(기울기), p[1]에는 편향(절편)이 저장됩니다."
+            },
+            {
+                id: "m6", topicId: 2, topicName: "2단원. 통계적 회귀",
+                codeSnippet: "y_pred = np.polyval(p, 6.5)",
+                question: "위 코드의 실행 의미로 가장 정확한 설명은?",
+                options: [
+                    "polyfit으로 구한 회귀계수 p의 다항식에 x = 6.5를 대입해 예측값 y를 계산한다.",
+                    "데이터프레임에서 6.5보다 큰 값들만 필터링하여 평균을 구한다.",
+                    "회귀식의 학습률을 6.5로 설정하여 경사하강법을 수행한다.",
+                    "6.5개의 구간으로 히스토그램 막대를 나누어 시각화한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "예측",
+                shortHint: "회귀식에 x값을 넣어 수행하는 작업 (2글자)",
+                explanation: "np.polyval(p, x)는 다항식 계수 배열 p와 입력값 x를 받아 실제 수식 값을 계산(evaluate)하여 예측 결과를 산출하는 함수입니다."
+            },
+            {
+                id: "m7", topicId: 2, topicName: "2단원. 통계적 회귀",
+                codeSnippet: "plt.scatter(df['a'], df['b'])",
+                question: "회귀 분석 전에 plt.scatter()를 먼저 실행하는 주된 목적은?",
+                options: [
+                    "두 연속형 변수 간의 분포 형태와 선형 관계 여부를 시각적으로 확인하기 위해",
+                    "범주형 변수의 각 클래스별 빈도수를 막대 높이로 비교하기 위해",
+                    "데이터의 사분위수와 중앙값을 상자 그림으로 요약하기 위해",
+                    "군집화 완료 후 실루엣 계수의 너비를 비교하기 위해"
+                ],
+                answerIdx: 0,
+                shortAnswer: "선형 관계",
+                shortHint: "산점도를 통해 확인하는 두 변수 간의 관계",
+                explanation: "산점도(scatter plot)는 두 수치형 변수(X, y)가 직선 형태의 양/음의 상관관계를 갖는지 사전에 탐색할 때 필수적으로 사용합니다."
+            },
+
+            // 3단원 (4문항)
+            {
+                id: "m8", topicId: 3, topicName: "3단원. 기계학습 선형회귀",
+                codeSnippet: "X = df[['a']]",
+                question: "Scikit-Learn에서 독립변수 X를 df['a']가 아닌 df[['a']]처럼 대괄호 두 개로 지정하는 이유는?",
+                options: [
+                    "Scikit-Learn 모델의 입력 X는 반드시 2차원 배열(행렬) 형태여야 하기 때문",
+                    "대괄호를 두 개 써야 결측치가 자동으로 0으로 채워지기 때문",
+                    "문자열 데이터를 숫자로 자동 레이블 인코딩하기 때문",
+                    "리스트가 아닌 튜플 자료형으로 변환하기 때문"
+                ],
+                answerIdx: 0,
+                shortAnswer: "2차원",
+                shortHint: "1차원이 아닌 몇 차원 형태? (3글자)",
+                explanation: "df['a']는 1차원 Series를 반환하지만, df[['a']]는 2차원 DataFrame을 반환합니다. Scikit-Learn의 fit()과 predict()는 입력 특성을 항상 2차원 구조((샘플 수, 특성 수))로 요구합니다."
+            },
+            {
+                id: "m9", topicId: 3, topicName: "3단원. 기계학습 선형회귀",
+                codeSnippet: "print(model.coef_)\nprint(model.intercept_)",
+                question: "학습이 완료된 선형회귀 객체에서 model.coef_ 와 model.intercept_ 가 각각 나타내는 값은?",
+                options: [
+                    "coef_는 가중치(기울기), intercept_는 편향(y절편)을 나타낸다.",
+                    "coef_는 결정계수(R²), intercept_는 평균제곱오차(MSE)를 나타낸다.",
+                    "coef_는 훈련 데이터 개수, intercept_는 테스트 데이터 개수를 나타낸다.",
+                    "coef_는 학습률(learning rate), intercept_는 반복 횟수(epoch)를 나타낸다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "가중치 편향",
+                shortHint: "coef_는 기울기(가중치), intercept_는 절편(편향)",
+                explanation: "선형회귀식 y = Wx + b에서 계수(coefficient)인 W(가중치)는 model.coef_에, 절편(intercept)인 b(편향)는 model.intercept_에 저장됩니다."
+            },
+            {
+                id: "m10", topicId: 3, topicName: "3단원. 기계학습 선형회귀",
+                codeSnippet: "model.predict([[45], [50]])",
+                question: "위 코드가 수행하는 동작으로 올바른 설명은?",
+                options: [
+                    "입력 특성값이 45일 때와 50일 때의 예측값 2개를 한 번에 산출한다.",
+                    "45번째 행부터 50번째 행까지의 훈련 데이터를 삭제한다.",
+                    "가중치를 45로, 편향을 50으로 강제 초기화한다.",
+                    "45%와 50% 신뢰구간의 상한선과 하한선을 출력한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "45 50",
+                shortHint: "예측하고자 하는 두 개의 입력값",
+                explanation: "2차원 리스트 [[45], [50]]을 predict()에 전달하면 2개의 샘플(x=45, x=50)에 대한 회귀 모델의 예측 결과 배열을 반환합니다."
+            },
+            {
+                id: "m11", topicId: 3, topicName: "3단원. 기계학습 선형회귀",
+                codeSnippet: "model.fit(X, y)",
+                question: "LinearRegression 모델에서 fit(X, y) 메서드가 내부적으로 수행하는 핵심 역할은?",
+                options: [
+                    "입력 X와 정답 y 사이의 오차 제곱합을 최소화하는 최적의 가중치와 편향을 학습한다.",
+                    "X와 y의 상관계수를 계산해 히트맵 이미지 파일로 저장한다.",
+                    "X와 y를 7:3 비율로 무작위 분할한다.",
+                    "y의 범주 개수를 세어 오분류표를 출력한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "학습",
+                shortHint: "모델이 데이터로부터 파라미터를 찾는 과정 (2글자)",
+                explanation: "fit(X, y)는 지도학습 모델이 주어진 훈련 데이터(X, y)를 바탕으로 최적의 파라미터(가중치 및 편향)를 찾아내는 훈련(학습) 메서드입니다."
+            },
+
+            // 4단원 (4문항)
+            {
+                id: "m12", topicId: 4, topicName: "4단원. 다중선형 회귀 & 평가",
+                codeSnippet: "fig, ax = plt.subplots(1, 3, figsize=(14, 5))\nsns.histplot(df['a'], ax=ax[0])",
+                question: "위 코드에서 ax=ax[0] 파라미터가 지정하는 위치는 어디인가요?",
+                options: [
+                    "1행 3열로 분할된 도화지 중 가장 왼쪽(첫 번째) 서브플롯 영역",
+                    "3행 1열로 분할된 도화지 중 가장 아래쪽 서브플롯 영역",
+                    "히스토그램의 x축 시작 좌표를 0으로 고정하는 옵션",
+                    "데이터프레임의 0번째 행만 히스토그램으로 그리는 옵션"
+                ],
+                answerIdx: 0,
+                shortAnswer: "첫 번째",
+                shortHint: "1행 3열 중 몇 번째 칸? (인덱스 0)",
+                explanation: "plt.subplots(1, 3)은 1행 3열의 그래프 축 배열(ax[0], ax[1], ax[2])을 생성하며, ax=ax[0]은 그중 첫 번째 칸에 히스토그램을 그리도록 지정합니다."
+            },
+            {
+                id: "m13", topicId: 4, topicName: "4단원. 다중선형 회귀 & 평가",
+                codeSnippet: "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+                question: "test_size=0.3 과 random_state=0 의 의미를 바르게 짝지은 것은?",
+                options: [
+                    "전체 중 30%를 테스트용으로 분리하고, 매 실행마다 동일하게 섞이도록 난수 시드를 고정한다.",
+                    "훈련 데이터를 30%만 사용하고, 0번째 열을 종속변수로 지정한다.",
+                    "테스트 오차가 0.3 이하가 될 때까지 학습을 0번부터 다시 반복한다.",
+                    "상관계수가 0.3 미만인 변수를 제거하고 결측치를 0으로 채운다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "30%",
+                shortHint: "test_size=0.3 일 때 테스트 데이터가 차지하는 비율",
+                explanation: "test_size=0.3은 전체 데이터의 30%를 평가용(test), 나머지 70%를 학습용(train)으로 나눈다는 뜻이며, random_state=0은 재현성을 위해 무작위 분할 결과를 고정합니다."
+            },
+            {
+                id: "m14", topicId: 4, topicName: "4단원. 다중선형 회귀 & 평가",
+                codeSnippet: "mean_squared_error(y_test, pred)",
+                question: "평균제곱오차(MSE)의 수식 정의와 해석 방법으로 옳은 것은?",
+                options: [
+                    "(실제값 - 예측값)²의 평균이며, 값이 0에 가까울수록 예측 오차가 작아 우수한 모델이다.",
+                    "|실제값 - 예측값|의 합계이며, 값이 1에 가까울수록 우수한 모델이다.",
+                    "전체 예측 중 맞춘 개수의 비율이며, 100%에 가까울수록 우수하다.",
+                    "군집 내 거리와 군집 간 거리의 비율이며, -1에 가까울수록 우수하다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "0",
+                shortHint: "MSE는 오차이므로 몇에 가까울수록 좋은 모델일까요? (숫자)",
+                explanation: "MSE(Mean Squared Error)는 각 샘플의 (실제값 - 예측값)²을 모두 더해 데이터 개수 n으로 나눈 평균값으로, 오차가 작을수록(0에 가까울수록) 좋은 회귀 모델입니다."
+            },
+            {
+                id: "m15", topicId: 4, topicName: "4단원. 다중선형 회귀 & 평가",
+                codeSnippet: "r2_score(y_test, pred)",
+                question: "결정계수(R²)의 공식 '1 - Σ(실제 - 예측)² / Σ(실제 - 평균)²'에 대한 설명으로 옳은 것은?",
+                options: [
+                    "평균으로 예측했을 때 대비 회귀 모델이 분산을 얼마나 잘 설명하는지 나타내며 1에 가까울수록 좋다.",
+                    "오차의 제곱합을 그대로 출력하므로 값이 클수록 좋은 모델이다.",
+                    "분류 문제에서 정밀도와 재현율의 조화평균을 계산하는 지표이다.",
+                    "항상 0과 100 사이의 정수 값만 반환한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "1",
+                shortHint: "결정계수 R²는 최대 몇에 가까울수록 설명력이 높은 모델일까요? (숫자)",
+                explanation: "결정계수(R²)는 1 - (잔차제곱합 / 총제곱합)으로 계산되며, 모델이 데이터의 변동을 완벽히 설명할수록 1에 가까운 값을 가집니다."
+            },
+
+            // 5단원 (5문항)
+            {
+                id: "m16", topicId: 5, topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                codeSnippet: "top = df[df.genre.isin(['a', 'b', 'c'])]",
+                question: "df.genre.isin(['a', 'b', 'c']) 코드가 수행하는 데이터 전처리 작업은?",
+                options: [
+                    "genre 열의 값이 'a', 'b', 'c' 중 하나에 속하는 행(row)만 추출한다.",
+                    "genre 열의 이름을 'a', 'b', 'c'로 순서대로 변경한다.",
+                    "genre 열에 'a', 'b', 'c'가 포함된 경우 결측치(NaN)로 바꾼다.",
+                    "df에서 'a', 'b', 'c' 세 개의 열만 선택하고 나머지 열은 삭제한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "추출",
+                shortHint: "목록에 포함된 행만 걸러내는 작업 (필터링 / 추출)",
+                explanation: "시리즈의 .isin(리스트) 메서드는 해당 열의 각 원소가 리스트 내부 값에 포함되면 True, 아니면 False를 반환해 조건부 행 추출에 사용됩니다."
+            },
+            {
+                id: "m17", topicId: 5, topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                codeSnippet: "X = top.iloc[:, 1:]",
+                question: "위 인덱싱 코드 top.iloc[:, 1:] 이 선택하는 데이터 범위는?",
+                options: [
+                    "모든 행과, 1번 인덱스(두 번째) 열부터 마지막 열까지의 모든 열",
+                    "1번째 행부터 마지막 행까지와, 모든 열",
+                    "첫 번째(0번) 열만 선택하고 모든 행을 포함",
+                    "마지막 1개 행과 마지막 1개 열만 선택"
+                ],
+                answerIdx: 0,
+                shortAnswer: "1",
+                shortHint: "0번 열(첫 번째 열)을 제외하고 몇 번 인덱스 열부터 끝까지 선택하나요? (숫자)",
+                explanation: "iloc[행 범위, 열 범위]에서 ':'는 모든 행을 뜻하며, '1:'는 0번 열(예: ID나 타겟 열)을 제외한 1번 인덱스 열부터 끝까지 모든 열을 의미합니다."
+            },
+            {
+                id: "m18", topicId: 5, topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                codeSnippet: "LR = LogisticRegression()\nLR.fit(X_train, y_train)",
+                question: "이름에 'Regression(회귀)'이 들어가지만 LogisticRegression이 해결하는 실제 문제 유형은?",
+                options: [
+                    "데이터가 특정 범주(클래스)에 속할 확률을 계산해 범주를 예측하는 '분류(Classification)' 문제",
+                    "연속적인 주가나 기온 수치를 그대로 예측하는 단순 선형회귀 문제",
+                    "정답 레이블이 없는 데이터를 유사한 그룹으로 묶는 비지도 군집화 문제",
+                    "장바구니 품목 간의 연관규칙을 찾는 빈발 패턴 마이닝 문제"
+                ],
+                answerIdx: 0,
+                shortAnswer: "분류",
+                shortHint: "회귀가 아니라 범주를 나누는 지도학습 유형 (2글자)",
+                explanation: "로지스틱 회귀는 선형 결합 값을 시그모이드(로지스틱) 함수에 통과시켜 0~1 사이 확률로 변환한 뒤 클래스를 판별하는 대표적인 분류 알고리즘입니다."
+            },
+            {
+                id: "m19", topicId: 5, topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                codeSnippet: "confusion_matrix(y_test, LR.predict(X_test))",
+                question: "오분류표(Confusion Matrix)에 대한 설명으로 올바른 것은?",
+                options: [
+                    "실제 클래스와 모델이 예측한 클래스의 교차 빈도를 행렬로 보여주며, 대각선 원소가 정답 건수이다.",
+                    "훈련 데이터와 테스트 데이터의 평균제곱오차 차이를 나타낸다.",
+                    "각 특성(컬럼) 간의 상관계수를 -1부터 1까지 표로 정리한 것이다.",
+                    "군집별 실루엣 계수의 평균과 표준편차를 나타낸 표이다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "오분류표",
+                shortHint: "confusion_matrix의 한국어 명칭 (4글자)",
+                explanation: "오분류표(혼동행렬)는 실제값(행)과 예측값(열)을 교차 집계한 표로, 주대각선(TP, TN)은 정확히 맞춘 개수, 비대각선(FP, FN)은 틀린 개수를 나타냅니다."
+            },
+            {
+                id: "m20", topicId: 5, topicName: "5단원. 로지스틱 회귀 & 분류 평가",
+                codeSnippet: "classification_report(y_test, LR.predict(X_test))",
+                question: "classification_report() 함수가 클래스별로 한 번에 계산해 출력해주는 4가지 핵심 지표는?",
+                options: [
+                    "정밀도(precision), 재현율(recall), F1점수(f1-score), 지지율/샘플수(support)",
+                    "가중치(coef), 편향(intercept), 평균제곱오차(MSE), 결정계수(R²)",
+                    "지지도(support), 신뢰도(confidence), 향상도(lift), 확신도(conviction)",
+                    "실루엣 계수(silhouette), 군집 중심(center), 관성(inertia), 반복횟수(n_iter)"
+                ],
+                answerIdx: 0,
+                shortAnswer: "정밀도 재현율",
+                shortHint: "precision과 recall의 한국어 명칭",
+                explanation: "필기 노트에도 정리되어 있듯 classification_report()는 각 클래스별 정밀도(precision), 재현율(recall), F1-score, 샘플 수(support) 및 전체 정확도(accuracy)를 종합 출력합니다."
+            },
+
+            // 6단원 (4문항)
+            {
+                id: "m21", topicId: 6, topicName: "6단원. K-Means 군집화 & 실루엣 평가",
+                codeSnippet: "encoder = LabelEncoder()\ndf['성별'] = encoder.fit_transform(df['성별'])",
+                question: "K-Means 군집화를 실행하기 전에 '성별' 열에 LabelEncoder를 적용하는 이유는?",
+                options: [
+                    "K-Means는 데이터 간 유클리드 거리를 계산하므로 문자열 범주를 숫자로 변환해야 하기 때문",
+                    "성별 열의 결측치를 최빈값으로 자동 대체하기 위해",
+                    "모든 열의 최댓값을 1, 최솟값을 0으로 정규화하기 위해",
+                    "성별 열을 종속변수(y)로 분리하여 지도학습을 수행하기 위해"
+                ],
+                answerIdx: 0,
+                shortAnswer: "숫자",
+                shortHint: "문자열 범주를 무엇으로 변환하기 위함인가요? (2글자)",
+                explanation: "K-Means는 점들 사이의 거리(유클리드 거리 등)를 기반으로 중심점을 이동시키므로 '남'/'여' 같은 문자열 데이터를 숫자(0, 1)로 인코딩해야 연산이 가능합니다."
+            },
+            {
+                id: "m22", topicId: 6, topicName: "6단원. K-Means 군집화 & 실루엣 평가",
+                codeSnippet: "kmeans = KMeans(n_clusters=5, n_init=10, random_state=0)",
+                question: "KMeans 생성자에서 n_clusters=5 와 n_init=10 파라미터의 의미는?",
+                options: [
+                    "5개의 군집으로 나누되, 초기 중심점 위치를 무작위로 10번 다르게 시도해 가장 좋은 결과를 선택한다.",
+                    "최대 5번만 반복 학습하고, 데이터 개수를 10개씩 묶어서 처리한다.",
+                    "5차원 공간으로 차원을 축소하고, 10개의 이상치를 자동으로 제거한다.",
+                    "실루엣 계수가 0.5 이상이 될 때까지 10개의 군집을 병합한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "10",
+                shortHint: "초기 중심점을 다르게 설정해 반복 시도하는 횟수 (숫자)",
+                explanation: "K-Means는 초기 중심점 위치에 따라 군집 결과가 달라질 수 있으므로, n_init=10을 통해 초기 중심점을 10번 다르게 잡아 실행한 뒤 가장 응집도가 좋은 결과를 채택합니다."
+            },
+            {
+                id: "m23", topicId: 6, topicName: "6단원. K-Means 군집화 & 실루엣 평가",
+                codeSnippet: "kmeans.cluster_centers_\nkmeans.labels_",
+                question: "군집화 학습 후 kmeans.cluster_centers_ 와 kmeans.labels_ 에 각각 저장되는 값은?",
+                options: [
+                    "cluster_centers_는 각 군집의 중심 좌표, labels_는 각 데이터가 배정된 군집 번호이다.",
+                    "cluster_centers_는 실루엣 계수, labels_는 원래 데이터프레임의 컬럼명이다.",
+                    "cluster_centers_는 회귀 계수, labels_는 예측 확률값이다.",
+                    "cluster_centers_는 빈발 항목 집합, labels_는 신뢰도 점수이다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "군집 번호",
+                shortHint: "kmeans.labels_에 저장되는 각 데이터의 할당 결과",
+                explanation: "cluster_centers_에는 5개 군집 각각의 무게중심 좌표 배열이, labels_에는 각 행(샘플)이 0~4번 중 어느 군집에 속하는지 나타내는 정수 레이블이 저장됩니다."
+            },
+            {
+                id: "m24", topicId: 6, topicName: "6단원. K-Means 군집화 & 실루엣 평가",
+                codeSnippet: "silhouette_score(df, kmeans.labels_, metric='euclidean')",
+                question: "실루엣 계수 공식 's(i) = (b(i) - a(i)) / max(a(i), b(i))'에서 a(i), b(i)의 의미와 좋은 군집의 조건은?",
+                options: [
+                    "a(i)는 같은 군집 내 평균 거리, b(i)는 가장 가까운 타 군집과의 평균 거리이며, s(i)가 1에 가까울수록 좋다.",
+                    "a(i)는 타 군집 거리, b(i)는 군집 내 거리이며, s(i)가 -1에 가까울수록 좋다.",
+                    "a(i)는 군집 개수, b(i)는 전체 샘플 수이며, s(i)가 0에 가까울수록 좋다.",
+                    "a(i)는 실제값, b(i)는 예측값이며, s(i)가 100에 가까울수록 좋다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "1",
+                shortHint: "실루엣 계수는 -1 ~ 1 사이 값을 가지며 몇에 가까울수록 군집화가 잘 된 것일까요? (숫자)",
+                explanation: "같은 군집 내 거리 a(i)는 작을수록(응집도 높음), 다른 군집과의 거리 b(i)는 클수록(분리도 높음) 이상적이므로 실루엣 계수 s(i)가 1에 가까울수록 우수한 군집화입니다."
+            },
+
+            // 7단원 (4문항)
+            {
+                id: "m25", topicId: 7, topicName: "7단원. 아프리오리 연관규칙 분석",
+                codeSnippet: "df['b'][i] = df['b'][i].replace(' ', '').split(',')",
+                question: "아프리오리 알고리즘 적용 전 각 행의 문자열에 .replace(' ', '').split(',')를 수행하는 이유는?",
+                options: [
+                    "불필요한 띄어쓰기를 제거한 뒤 쉼표(,)를 기준으로 쪼개어 품목명 리스트로 만들기 위해",
+                    "모든 문자열을 대문자로 변환하고 결측치를 쉼표로 채우기 위해",
+                    "숫자형 데이터를 문자열로 바꾼 뒤 소수점을 제거하기 위해",
+                    "중복된 행을 삭제하고 인덱스 번호를 0부터 다시 매기기 위해"
+                ],
+                answerIdx: 0,
+                shortAnswer: "리스트",
+                shortHint: "split(',') 실행 후 반환되는 파이썬 자료구조 (3글자)",
+                explanation: "TransactionEncoder는 각 거래가 ['우유', '식빵', '계란'] 형태의 품목 리스트(2차원 리스트 구조)로 입력되어야 하므로 공백 제거 후 쉼표로 분리합니다."
+            },
+            {
+                id: "m26", topicId: 7, topicName: "7단원. 아프리오리 연관규칙 분석",
+                codeSnippet: "te = TransactionEncoder()\nte_ary = te.fit(df['b']).transform(df['b'])",
+                question: "TransactionEncoder가 거래 내역 리스트를 변환한 결과(te_ary)의 형태는 무엇인가요?",
+                options: [
+                    "전체 고유 품목을 열로 두고, 각 거래에 해당 품목이 포함되면 True, 없으면 False인 불리언 행렬",
+                    "각 품목의 판매 가격을 0과 1 사이로 정규화한 실수 행렬",
+                    "품목 간의 유클리드 거리를 계산한 대칭 거리 행렬",
+                    "각 거래의 총 구매 금액만 모아둔 1차원 벡터"
+                ],
+                answerIdx: 0,
+                shortAnswer: "True False",
+                shortHint: "거래 행렬의 각 칸을 채우는 불리언(Boolean) 두 가지 값",
+                explanation: "TransactionEncoder는 장바구니 리스트를 원-핫 인코딩 형태의 불리언(True/False) 2차원 배열로 변환해 apriori 함수가 빈발도를 계산할 수 있게 만듭니다."
+            },
+            {
+                id: "m27", topicId: 7, topicName: "7단원. 아프리오리 연관규칙 분석",
+                codeSnippet: "ft = apriori(top10, min_support=0.1, use_colnames=True)",
+                question: "apriori() 함수에서 min_support=0.1 과 use_colnames=True 옵션의 역할은?",
+                options: [
+                    "전체 거래 중 10% 이상 등장한 빈발 항목만 추출하고, 열 인덱스 번호 대신 실제 품목 이름을 출력한다.",
+                    "신뢰도가 0.1 이하인 규칙만 남기고, 열 이름을 알파벳순으로 정렬한다.",
+                    "상위 10%의 거래 행만 샘플링하고, 컬럼명을 모두 제거한다.",
+                    "향상도가 0.1 이상인 단일 품목만 추출하고 결과를 CSV로 저장한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "이름",
+                shortHint: "use_colnames=True 설정 시 숫자 인덱스 대신 표시되는 것 (2글자)",
+                explanation: "min_support=0.1은 최소 지지도 0.1(10%) 기준을 뜻하며, use_colnames=True를 주지 않으면 품목명 대신 0, 1, 2 같은 열 번호가 출력되므로 가독성을 위해 필수입니다."
+            },
+            {
+                id: "m28", topicId: 7, topicName: "7단원. 아프리오리 연관규칙 분석",
+                codeSnippet: "association_rules(ft, metric='confidence', min_threshold=0.6).sort_values(by=['confidence', 'lift'], ascending=False)",
+                question: "위 코드가 최종적으로 도출하고 정렬하는 연관규칙의 기준은 무엇인가요?",
+                options: [
+                    "신뢰도(confidence)가 0.6 이상인 연관규칙을 추출한 뒤, 신뢰도와 향상도(lift)가 높은 순서(내림차순)로 정렬한다.",
+                    "지지도(support)가 0.6 미만인 규칙을 신뢰도 오름차순으로 정렬한다.",
+                    "향상도(lift)가 0.6 이하인 규칙만 골라 랜덤하게 섞는다.",
+                    "조건절(antecedents)의 품목 개수가 6개인 규칙만 추출한다."
+                ],
+                answerIdx: 0,
+                shortAnswer: "신뢰도",
+                shortHint: "metric='confidence'가 가리키는 연관규칙 평가 지표 (3글자)",
+                explanation: "metric='confidence', min_threshold=0.6은 조건 A가 발생했을 때 결과 B가 함께 발생할 확률(신뢰도)이 60% 이상인 규칙만 선별하며, ascending=False로 신뢰도와 향상도가 높은 규칙을 최상단에 배치합니다."
+            }
+        ];
+
+        // =========================================================================
+        // 3. 전역 상태 관리 변수
+        // =========================================================================
+        let currentSection = 'notes';
+        let selectedNoteTopic = 'all';
+        let currentDifficulty = 'easy';
+        let showHints = false;
+        let activeQuestions = [];
+        let wrongQuestionIds = [];
+
+        // 의미 퀴즈 상태
+        let meaningMode = 'choice'; // 'choice' | 'short'
+        let activeMeaningQuestions = [];
+        let userMeaningChoices = {}; // { qId: optionIdx }
+        let wrongMeaningIds = [];
+
+        // =========================================================================
+        // 4. 초기화 및 테마/섹션 전환 기능
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            initTopicChips();
+            renderNotes();
+            generateQuiz();
+            generateMeaningQuiz();
+            lucide.createIcons();
+        });
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            lucide.createIcons();
+        }
+
+        function switchSection(section) {
+            currentSection = section;
+            const sections = ['notes', 'quiz', 'meaning'];
+
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const tab = document.getElementById(`tab-${sec}`);
+                if (sec === section) {
+                    el.classList.remove('hidden');
+                    tab.className = "flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm";
+                } else {
+                    el.classList.add('hidden');
+                    tab.className = "flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-x-full', 'opacity-0');
+            }, 2200);
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('코드가 클립보드에 복사되었습니다!');
+            } catch (err) {
+                showToast('복사에 실패했습니다.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================================
+        // 5. 섹션 1: 코드 설명 및 개념 노트 렌더링 로직
+        // =========================================================================
+        function initTopicChips() {
+            const container = document.getElementById('topicFilterChips');
+            const topics = [
+                { id: 'all', label: '전체 (7단원)' },
+                { id: 1, label: '1. 정규화' },
+                { id: 2, label: '2. 통계적 회귀' },
+                { id: 3, label: '3. 기계학습 회귀' },
+                { id: 4, label: '4. 다중선형 & 평가' },
+                { id: 5, label: '5. 로지스틱 & 분류' },
+                { id: 6, label: '6. 군집화 & 실루엣' },
+                { id: 7, label: '7. 아프리오리' }
+            ];
+
+            container.innerHTML = topics.map(t => `
+                <button onclick="selectNoteTopic('${t.id}')"
+                    class="topic-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+                        String(selectedNoteTopic) === String(t.id)
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }">
+                    ${t.label}
+                </button>
+            `).join('');
+        }
+
+        function selectNoteTopic(topicId) {
+            selectedNoteTopic = topicId;
+            initTopicChips();
+            renderNotes();
+        }
+
+        function getCleanCode(template) {
+            return template.replace(/\{\{\d+:([^:}]+)(?::[^}]+)?\}\}/g, '$1');
+        }
+
+        function highlightPython(code) {
+            let escaped = code
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            escaped = escaped.replace(/(#.*)/g, '<span class="tok-cmt">$1</span>');
+            escaped = escaped.replace(/('[^']*'|"[^"]*")/g, '<span class="tok-str">$1</span>');
+            escaped = escaped.replace(/\b(from|import|for|in|range|True|False|None|print)\b/g, '<span class="tok-kw">$1</span>');
+            escaped = escaped.replace(/\b(MinMaxScaler|DataFrame|LinearRegression|LogisticRegression|KMeans|LabelEncoder|TransactionEncoder|SilhouetteVisualizer|polyfit|polyval|train_test_split|mean_squared_error|r2_score|confusion_matrix|accuracy_score|classification_report|silhouette_score|apriori|association_rules)\b/g, '<span class="tok-fn">$1</span>');
+            return escaped;
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            const keyword = document.getElementById('noteSearchInput').value.trim().toLowerCase();
+
+            const filtered = studyData.filter(item => {
+                const matchTopic = selectedNoteTopic === 'all' || String(item.topicId) === String(selectedNoteTopic);
+                const cleanCode = getCleanCode(item.template).toLowerCase();
+                const matchKeyword = !keyword ||
+                    item.title.toLowerCase().includes(keyword) ||
+                    item.topicName.toLowerCase().includes(keyword) ||
+                    item.summary.toLowerCase().includes(keyword) ||
+                    cleanCode.includes(keyword) ||
+                    item.keyPoints.some(kp => kp.toLowerCase().includes(keyword));
+                return matchTopic && matchKeyword;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                        <p class="text-slate-500 dark:text-slate-400 font-medium">검색 조건에 일치하는 코드 설명이 없습니다.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const cleanCode = getCleanCode(item.template);
+                const highlighted = highlightPython(cleanCode);
+                const escapedForAttr = cleanCode.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+
+                return `
+                <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
+                    <!-- 카드 헤더 -->
+                    <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${item.topicName}</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">${item.title}</h3>
+                        </div>
+                        <div class="flex items-center gap-2 self-start sm:self-center">
+                            <button onclick="copyToClipboard(\`${escapedForAttr}\`)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>코드 복사</span>
+                            </button>
+                            <button onclick="jumpToTopicQuiz(${item.topicId})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                                <span>이 단원 시험보기</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-6 space-y-5">
+                        <!-- 요약 및 핵심 공식 -->
+                        <div class="space-y-2.5">
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.summary}</p>
+                            <div class="px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"></i>
+                                <span class="code-font">${item.formula}</span>
+                            </div>
+                        </div>
+
+                        <!-- 다크 에디터 스타일 코드 블록 -->
+                        <div class="rounded-xl bg-[#0f172a] border border-slate-800 overflow-hidden shadow-inner">
+                            <div class="px-4 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                                    <span class="text-[11px] text-slate-400 ml-2 code-font">python_solution.py</span>
+                                </div>
+                                <span class="text-[11px] text-slate-500">표준 문법 교정 완료</span>
+                            </div>
+                            <pre class="p-4 text-xs sm:text-sm text-slate-100 code-font overflow-x-auto leading-relaxed"><code>${highlighted}</code></pre>
+                        </div>
+
+                        <!-- 코드 실행 결과 (콘솔 출력 및 시각화 결과 요약) -->
+                        <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                            <div class="px-4 py-2 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5 text-emerald-400">
+                                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                                    <span class="text-[11px] font-bold code-font tracking-wide">코드 실행 결과 (Output & Visualization)</span>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 code-font">Out[${item.topicId}]</span>
+                            </div>
+                            <pre class="p-4 text-xs text-emerald-300/95 code-font overflow-x-auto leading-relaxed whitespace-pre-wrap">${item.executionOutput}</pre>
+                        </div>
+
+                        <!-- 핵심 줄별 해설 리스트 -->
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-indigo-500"></i>
+                                핵심 코드 & 개념 해설
+                            </h4>
+                            <ul class="space-y-2">
+                                ${item.keyPoints.map(pt => {
+                                    const [codePart, descPart] = pt.split(' : ');
+                                    return `
+                                    <li class="text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                                        <code class="code-font font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">${codePart}</code>
+                                        <span class="hidden sm:inline text-slate-400">→</span>
+                                        <span class="text-slate-700 dark:text-slate-300">${descPart || ''}</span>
+                                    </li>`;
+                                }).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function jumpToTopicQuiz(topicId) {
+            document.getElementById('quizTopicSelect').value = String(topicId);
+            switchSection('quiz');
+            generateQuiz();
+        }
+
+        // =========================================================================
+        // 6. 섹션 2: 실전 빈칸 암기 시험 로직
+        // =========================================================================
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            const levels = ['easy', 'medium', 'hard'];
+            const activeColors = {
+                easy: 'text-emerald-600 dark:text-emerald-400',
+                medium: 'text-amber-600 dark:text-amber-400',
+                hard: 'text-rose-600 dark:text-rose-400'
+            };
+
+            levels.forEach(lv => {
+                const btn = document.getElementById(`diff-${lv}`);
+                if (lv === level) {
+                    btn.className = `diff-btn py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 ${activeColors[lv]} shadow-sm`;
+                } else {
+                    btn.className = `diff-btn py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400`;
+                }
+            });
+
+            generateQuiz();
+        }
+
+        function toggleHint() {
+            showHints = !showHints;
+            const btnText = document.getElementById('hintToggleText');
+            const btn = document.getElementById('hintToggleBtn');
+            if (showHints) {
+                btnText.textContent = '힌트 끄기';
+                btn.classList.add('border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/40');
+            } else {
+                btnText.textContent = '힌트 켜기';
+                btn.classList.remove('border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/40');
+            }
+            updatePlaceholders();
+        }
+
+        function makeHintText(answer, hintDesc) {
+            if (!showHints) return '';
+            const firstChar = answer.charAt(0);
+            return `${firstChar}.. (${answer.length}자)`;
+        }
+
+        function updatePlaceholders() {
+            const inputs = document.querySelectorAll('.blank-input');
+            inputs.forEach(inp => {
+                const ans = inp.dataset.answer;
+                const desc = inp.dataset.desc;
+                inp.placeholder = showHints ? makeHintText(ans, desc) : '';
+            });
+        }
+
+        function generateQuiz(filterOnlyIds = null) {
+            const topicVal = document.getElementById('quizTopicSelect').value;
+            const container = document.getElementById('quizQuestionsContainer');
+            const resultBanner = document.getElementById('quizResultBanner');
+            const retryBtn = document.getElementById('retryWrongBtn');
+
+            resultBanner.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+            document.getElementById('scoreText').textContent = '미채점';
+
+            let questions = studyData.filter(item => topicVal === 'all' || String(item.topicId) === String(topicVal));
+            if (filterOnlyIds && filterOnlyIds.length > 0) {
+                questions = questions.filter(q => filterOnlyIds.includes(q.id));
+            }
+            activeQuestions = questions;
+
+            let totalBlanks = 0;
+
+            container.innerHTML = questions.map((q, qIdx) => {
+                const targetBlankNums = q.levels[currentDifficulty];
+                let qBlankCount = 0;
+
+                const renderedCode = q.template.replace(/\{\{(\d+):([^:}]+)(?::([^}]+))?\}\}/g, (match, numStr, answer, desc) => {
+                    const num = parseInt(numStr, 10);
+                    if (targetBlankNums.includes(num)) {
+                        totalBlanks++;
+                        qBlankCount++;
+                        const widthCh = Math.max(answer.length + 2, 7);
+                        const escapedAns = answer.replace(/"/g, '&quot;');
+                        const escapedDesc = (desc || '').replace(/"/g, '&quot;');
+                        const placeholder = showHints ? makeHintText(answer, desc) : '';
+
+                        return `<span class="inline-flex flex-col align-middle my-0.5"><input type="text"
+                            class="blank-input code-font"
+                            style="width: ${widthCh}ch;"
+                            data-qid="${q.id}"
+                            data-answer="${escapedAns}"
+                            data-desc="${escapedDesc}"
+                            placeholder="${placeholder}"
+                            autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                        /><span class="answer-feedback hidden text-[11px] code-font font-bold text-emerald-400 px-1 mt-0.5">정답: ${escapedAns}</span></span>`;
+                    } else {
+                        return answer;
+                    }
+                });
+
+                return `
+                <div id="quiz-card-${q.id}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">문제 ${qIdx + 1}</span>
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${q.topicName}</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">${q.title}</h3>
+                        </div>
+                        <div class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            빈칸 <span class="text-indigo-600 dark:text-indigo-400 font-bold">${qBlankCount}</span>개
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-3">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${q.summary}</p>
+                        <div class="rounded-xl bg-[#0f172a] border border-slate-800 p-4 overflow-x-auto">
+                            <pre class="text-xs sm:text-sm text-slate-100 code-font leading-loose"><code>${renderedCode}</code></pre>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('totalBlanksCount').textContent = totalBlanks;
+            lucide.createIcons();
+        }
+
+        function normalizeCodeAnswer(str) {
+            return str
+                .trim()
+                .replace(/"/g, "'")
+                .replace(/\s*([=(),:\[\]])\s*/g, '$1')
+                .replace(/\s+/g, ' ');
+        }
+
+        function gradeQuiz() {
+            const inputs = document.querySelectorAll('.blank-input');
+            if (inputs.length === 0) return;
+
+            let correctCount = 0;
+            const totalCount = inputs.length;
+            const wrongQSet = new Set();
+
+            inputs.forEach(inp => {
+                const userVal = normalizeCodeAnswer(inp.value);
+                const correctVal = normalizeCodeAnswer(inp.dataset.answer);
+                const feedbackSpan = inp.parentElement.querySelector('.answer-feedback');
+
+                inp.classList.remove('blank-correct', 'blank-wrong');
+
+                if (userVal !== '' && userVal === correctVal) {
+                    correctCount++;
+                    inp.classList.add('blank-correct');
+                    if (feedbackSpan) feedbackSpan.classList.add('hidden');
+                } else {
+                    inp.classList.add('blank-wrong');
+                    wrongQSet.add(inp.dataset.qid);
+                    if (feedbackSpan) feedbackSpan.classList.remove('hidden');
+                }
+            });
+
+            wrongQuestionIds = Array.from(wrongQSet);
+            const scorePct = Math.round((correctCount / totalCount) * 100);
+
+            document.getElementById('scoreText').textContent = `${correctCount} / ${totalCount} (${scorePct}점)`;
+
+            const banner = document.getElementById('quizResultBanner');
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'dark:bg-emerald-950/40', 'dark:border-emerald-800', 'bg-amber-50', 'border-amber-200', 'dark:bg-amber-950/40', 'dark:border-amber-800');
+
+            if (scorePct === 100) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'dark:bg-emerald-950/40', 'dark:border-emerald-800');
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="trophy" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 dark:text-emerald-200">완벽합니다! 모든 빈칸(${totalCount}개)을 정확히 맞추셨습니다!</h4>
+                            <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 mt-0.5">더 높은 난이도(보통/어려움)로 빈칸 수를 늘려 실전 감각을 극대화해보세요.</p>
+                        </div>
+                    </div>`;
+                document.getElementById('retryWrongBtn').classList.add('hidden');
+            } else {
+                banner.classList.add('bg-amber-50', 'border-amber-200', 'dark:bg-amber-950/40', 'dark:border-amber-800');
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-amber-900 dark:text-amber-200">채점 완료: 총 ${totalCount}개 빈칸 중 ${correctCount}개 정답 (${scorePct}점)</h4>
+                            <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-300 mt-0.5">빨간색으로 표시된 오답 빈칸 아래에 초록색 정답이 표시되었습니다. 확인 후 다시 도전해보세요!</p>
+                        </div>
+                    </div>`;
+                if (wrongQuestionIds.length > 0) {
+                    document.getElementById('retryWrongBtn').classList.remove('hidden');
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function retryWrongOnly() {
+            if (wrongQuestionIds.length > 0) {
+                generateQuiz(wrongQuestionIds);
+                showToast('틀린 문제가 포함된 단원만 다시 출제했습니다.');
+            }
+        }
+
+        function resetQuiz() {
+            generateQuiz();
+            showToast('시험지가 초기화되었습니다.');
+        }
+
+        // =========================================================================
+        // 7. 섹션 3: 코드 의미 · 파라미터 · 공식 퀴즈 로직
+        // =========================================================================
+        function setMeaningMode(mode) {
+            meaningMode = mode;
+            const choiceBtn = document.getElementById('mode-choice');
+            const shortBtn = document.getElementById('mode-short');
+
+            if (mode === 'choice') {
+                choiceBtn.className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-sm";
+                shortBtn.className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400";
+            } else {
+                shortBtn.className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-sm";
+                choiceBtn.className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400";
+            }
+            renderMeaningQuestions();
+        }
+
+        function generateMeaningQuiz(filterIds = null) {
+            const topicVal = document.getElementById('meaningTopicSelect').value;
+            userMeaningChoices = {};
+            wrongMeaningIds = [];
+
+            document.getElementById('meaningResultBanner').classList.add('hidden');
+            document.getElementById('retryWrongMeaningBtn').classList.add('hidden');
+            document.getElementById('meaningScoreText').textContent = '미채점';
+
+            let list = meaningQuizData.filter(q => topicVal === 'all' || String(q.topicId) === String(topicVal));
+            if (filterIds && filterIds.length > 0) {
+                list = list.filter(q => filterIds.includes(q.id));
+            }
+
+            // 각 객관식 보기를 랜덤 순서로 섞어 출제
+            activeMeaningQuestions = list.map(q => {
+                const indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answerIdx }));
+                for (let i = indexedOptions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+                }
+                return { ...q, shuffledOptions: indexedOptions };
+            });
+
+            renderMeaningQuestions();
+        }
+
+        function shuffleMeaningQuiz() {
+            generateMeaningQuiz();
+            for (let i = activeMeaningQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeMeaningQuestions[i], activeMeaningQuestions[j]] = [activeMeaningQuestions[j], activeMeaningQuestions[i]];
+            }
+            renderMeaningQuestions();
+            showToast('문제 순서를 무작위로 섞었습니다.');
+        }
+
+        function selectMeaningOption(qId, optIdx) {
+            userMeaningChoices[qId] = optIdx;
+            const btns = document.querySelectorAll(`.opt-btn-${qId}`);
+            btns.forEach((btn, idx) => {
+                if (idx === optIdx) {
+                    btn.classList.add('border-purple-500', 'bg-purple-50', 'dark:bg-purple-950/50', 'ring-2', 'ring-purple-500/30');
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                } else {
+                    btn.classList.remove('border-purple-500', 'bg-purple-50', 'dark:bg-purple-950/50', 'ring-2', 'ring-purple-500/30');
+                    btn.classList.add('border-slate-200', 'dark:border-slate-700');
+                }
+            });
+        }
+
+        function renderMeaningQuestions() {
+            const container = document.getElementById('meaningQuestionsContainer');
+            document.getElementById('totalMeaningCount').textContent = activeMeaningQuestions.length;
+
+            container.innerHTML = activeMeaningQuestions.map((q, idx) => {
+                const highlightedSnippet = highlightPython(q.codeSnippet);
+
+                let answerAreaHtml = '';
+                if (meaningMode === 'choice') {
+                    answerAreaHtml = `
+                    <div class="grid grid-cols-1 gap-2.5 pt-1">
+                        ${q.shuffledOptions.map((opt, oIdx) => `
+                            <button type="button" onclick="selectMeaningOption('${q.id}', ${oIdx})"
+                                class="opt-btn-${q.id} w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all flex items-start gap-3 text-xs sm:text-sm">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center shrink-0 text-xs">${oIdx + 1}</span>
+                                <span class="text-slate-800 dark:text-slate-200 leading-snug pt-0.5">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>`;
+                } else {
+                    answerAreaHtml = `
+                    <div class="pt-1 space-y-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="short-inp-${q.id}" placeholder="핵심 키워드 직접 입력 (힌트: ${q.shortHint})"
+                                class="w-full px-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:text-white font-medium"
+                                autocomplete="off" />
+                        </div>
+                        <p class="text-[11px] text-slate-400">💡 힌트: ${q.shortHint}</p>
+                    </div>`;
+                }
+
+                return `
+                <div id="m-card-${q.id}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">Q${idx + 1}</span>
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${q.topicName}</span>
+                        </div>
+                        <span id="m-badge-${q.id}" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <div class="rounded-xl bg-[#0f172a] border border-slate-800 p-3.5 overflow-x-auto">
+                            <pre class="text-xs sm:text-sm text-slate-100 code-font leading-relaxed"><code>${highlightedSnippet}</code></pre>
+                        </div>
+
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${q.question}</h3>
+
+                        ${answerAreaHtml}
+
+                        <!-- 채점 후 해설 박스 -->
+                        <div id="m-exp-${q.id}" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1">
+                            <div class="font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                                <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                                <span>해설 및 정답 안내</span>
+                            </div>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function gradeMeaningQuiz() {
+            if (activeMeaningQuestions.length === 0) return;
+
+            let correct = 0;
+            const total = activeMeaningQuestions.length;
+            const wrongIds = [];
+
+            activeMeaningQuestions.forEach(q => {
+                const badge = document.getElementById(`m-badge-${q.id}`);
+                const expBox = document.getElementById(`m-exp-${q.id}`);
+                let isRight = false;
+
+                if (meaningMode === 'choice') {
+                    const selectedIdx = userMeaningChoices[q.id];
+                    const btns = document.querySelectorAll(`.opt-btn-${q.id}`);
+
+                    btns.forEach((btn, idx) => {
+                        btn.classList.remove('border-purple-500', 'bg-purple-50', 'dark:bg-purple-950/50', 'ring-2', 'ring-purple-500/30');
+                        if (q.shuffledOptions[idx].isCorrect) {
+                            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40');
+                        } else if (idx === selectedIdx) {
+                            btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+                        }
+                    });
+
+                    if (selectedIdx !== undefined && q.shuffledOptions[selectedIdx].isCorrect) {
+                        isRight = true;
+                    }
+                } else {
+                    const inp = document.getElementById(`short-inp-${q.id}`);
+                    const userText = (inp ? inp.value : '').trim().toLowerCase().replace(/\s+/g, '');
+                    const keywords = q.shortAnswer.toLowerCase().split(' ').filter(Boolean);
+
+                    if (userText.length > 0 && keywords.every(kw => userText.includes(kw))) {
+                        isRight = true;
+                        inp.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
+                    } else if (inp) {
+                        inp.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/30');
+                    }
+                }
+
+                badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-700', 'bg-rose-100', 'text-rose-700');
+                if (isRight) {
+                    correct++;
+                    badge.textContent = '정답';
+                    badge.classList.add('bg-emerald-100', 'text-emerald-700');
+                } else {
+                    wrongIds.push(q.id);
+                    badge.textContent = meaningMode === 'short' ? `오답 (핵심답: ${q.shortAnswer})` : '오답';
+                    badge.classList.add('bg-rose-100', 'text-rose-700');
+                }
+
+                expBox.classList.remove('hidden');
+            });
+
+            wrongMeaningIds = wrongIds;
+            const scorePct = Math.round((correct / total) * 100);
+            document.getElementById('meaningScoreText').textContent = `${correct} / ${total} (${scorePct}점)`;
+
+            const banner = document.getElementById('meaningResultBanner');
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'dark:bg-emerald-950/40', 'dark:border-emerald-800', 'bg-purple-50', 'border-purple-200', 'dark:bg-purple-950/40', 'dark:border-purple-800');
+
+            if (scorePct === 100) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'dark:bg-emerald-950/40', 'dark:border-emerald-800');
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 dark:text-emerald-200">만점 달성! 모든 코드의 의미와 공식을 완벽하게 이해하셨습니다!</h4>
+                            <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 mt-0.5">'핵심 키워드 입력' 모드로 전환해서 개념을 한 번 더 점검해보세요.</p>
+                        </div>
+                    </div>`;
+                document.getElementById('retryWrongMeaningBtn').classList.add('hidden');
+            } else {
+                banner.classList.add('bg-purple-50', 'border-purple-200', 'dark:bg-purple-950/40', 'dark:border-purple-800');
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-purple-900 dark:text-purple-200">채점 결과: ${total}문제 중 ${correct}문제 정답 (${scorePct}점)</h4>
+                            <p class="text-xs sm:text-sm text-purple-800 dark:text-purple-300 mt-0.5">각 문제 아래에 상세 해설이 열렸습니다. 오답을 확인한 뒤 다시 풀어보세요!</p>
+                        </div>
+                    </div>`;
+                if (wrongMeaningIds.length > 0) {
+                    document.getElementById('retryWrongMeaningBtn').classList.remove('hidden');
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function retryWrongMeaningOnly() {
+            if (wrongMeaningIds.length > 0) {
+                generateMeaningQuiz(wrongMeaningIds);
+                showToast('틀린 문제만 모아 다시 출제했습니다.');
+            }
+        }
+    </script>
+</body>
+</html>
